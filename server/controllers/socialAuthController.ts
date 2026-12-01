@@ -125,21 +125,33 @@ export const syncAccounts = async(req: AuthRequest, res: Response): Promise<void
             }
 
             const account = await Account.findOneAndUpdate({
-                zernioAccountId: zid
-            }, {
-                user: req.user._id,
-                platform: normalizePlatform,
-                zernioAccountId: zid,
-                handle:
-  zAccount.displayName ||
-  zAccount.username ||
-  zAccount.handle ||
-  "Unknown",
-                status: "connected",
-                avatarUrl: zAccount.profilePicture || zAccount.avatarUrl || zAccount.picture || zAccount.profile_image_url,
-            }, {
-                upsert: true, returnDocument: `after`
-            })
+        user: req.user._id,
+        zernioAccountId: zid
+    },
+    {
+        $set: {
+            platform: normalizePlatform,
+            handle:
+                zAccount.displayName ||
+                zAccount.username ||
+                zAccount.handle ||
+                "Unknown",
+
+            zernioAccountId: zid,
+            status: "connected",
+
+            avatarUrl:
+                zAccount.profilePicture ||
+                zAccount.avatarUrl ||
+                zAccount.picture ||
+                zAccount.profile_image_url
+        }
+    },
+    {
+        upsert: true,
+        new: true,
+        runValidators: true
+    });
 
             syncAccounts.push(account);
         }
