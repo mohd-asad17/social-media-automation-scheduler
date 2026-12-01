@@ -48,5 +48,18 @@ const accountSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
+accountSchema.index(
+  {
+    user: 1,
+    zernioAccountId: 1,
+  },
+  {
+    unique: true,
+    partialFilterExpression: {
+      zernioAccountId: { $type: "string" },
+    },
+    name: "unique_user_zernio_account",
+  }
+);
 
 export const Account = mongoose.model("Account", accountSchema);
